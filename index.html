@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karácsonyi Meghívó – Ünnepi Gasztrokaland</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #122620;
+      --bg-forest: #1b3b2f;
+      --burgundy: #7a1f2b;
+      --burgundy-dark: #58131d;
+      --gold: #d4af37;
+      --gold-soft: #f0d98c;
+      --cream: #fdf8f0;
+      --cream-warm: #f6ecdc;
+      --ink: #2b211c;
+      --ink-muted: #65554c;
+      --border-gold: rgba(212, 175, 55, 0.38);
+      --shadow-lg: 0 24px 60px rgba(8, 18, 14, 0.45);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top, #204638 0%, #122620 55%, #0c1915 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Envelope / Cover Overlay */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(27, 59, 47, 0.96) 0%, rgba(12, 25, 21, 0.98) 100%);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .envelope-screen.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-card {
+      position: relative;
+      max-width: 520px;
+      width: 100%;
+      background: linear-gradient(155deg, #fdf8f0 0%, #f5ead6 100%);
+      border-radius: 24px;
+      padding: 48px 36px;
+      text-align: center;
+      border: 2px solid var(--gold);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 8px rgba(212, 175, 55, 0.12);
+      transform: translateY(0);
+      transition: transform 0.6s ease;
+    }
+
+    .envelope-screen.opened .envelope-card {
+      transform: translateY(-28px) scale(0.97);
+    }
+
+    .envelope-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .envelope-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      color: var(--bg-forest);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .envelope-sub {
+      color: var(--ink-muted);
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+
+    .wax-seal-btn {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      border: 3px solid #f0d98c;
+      background: radial-gradient(circle at 32% 30%, #a52b3b 0%, #7a1f2b 58%, #4d0f18 100%);
+      color: #fdf8f0;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(122, 31, 43, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 0 16px 36px rgba(122, 31, 43, 0.6), inset 0 2px 8px rgba(255, 255, 255, 0.4);
+    }
+
+    .wax-seal-icon {
+      font-size: 1.9rem;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .wax-seal-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .envelope-hint {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .unlock-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 0 auto 22px;
+      max-width: 410px;
+    }
+
+    .unlock-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .unlock-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--burgundy);
+      text-align: center;
+    }
+
+    .unlock-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(212, 175, 55, 0.7);
+      background: #fffdf9;
+      color: var(--bg-forest);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .unlock-input:focus {
+      outline: none;
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.14);
+    }
+
+    .unlock-plus {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 16px;
+    }
+
+    .unlock-error {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--burgundy);
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .envelope-card.shake { animation: shakeCard 0.38s ease; }
+
+    /* Main Container */
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    /* Top Action Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c358 0%, #c89f2c 100%);
+      color: #1f160f;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(212, 175, 55, 0.42); }
+
+    .btn-outline-light {
+      background: rgba(253, 248, 240, 0.1);
+      color: var(--cream);
+      border-color: rgba(240, 217, 140, 0.4);
+      backdrop-filter: blur(8px);
+    }
+    .btn-outline-light:hover { background: rgba(253, 248, 240, 0.2); }
+
+    .btn-burgundy {
+      background: var(--burgundy);
+      color: var(--cream);
+    }
+    .btn-burgundy:hover { background: var(--burgundy-dark); transform: translateY(-1px); }
+
+    /* Letter Card */
+    .invitation-card {
+      background: var(--cream);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-gold);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #6b1a25 0%, #4b1119 50%, #1b3b2f 100%);
+      color: var(--cream);
+      padding: 56px 40px 48px;
+      text-align: center;
+      position: relative;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(240, 217, 140, 0.28);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 217, 140, 0.5);
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--gold-soft);
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      line-height: 1.1;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.25);
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: rgba(253, 248, 240, 0.9);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .date-pill-row {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .date-pill {
+      background: rgba(253, 248, 240, 0.14);
+      border: 1px solid rgba(240, 217, 140, 0.45);
+      color: var(--gold-soft);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Sections */
+    .card-body {
+      padding: 44px 44px 52px;
+    }
+
+    .letter-intro {
+      font-size: 1.06rem;
+      color: var(--ink);
+      max-width: 720px;
+      margin: 0 auto 38px;
+    }
+
+    .letter-intro .salutation {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      color: var(--burgundy);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .letter-intro p + p { margin-top: 14px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 38px 0;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      color: var(--bg-forest);
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .section-lead {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      margin-bottom: 28px;
+    }
+
+    /* Rules Grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .rule-card {
+      background: #fffdf9;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 18px;
+      padding: 24px 22px;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rule-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(27, 59, 47, 0.08);
+    }
+
+    .rule-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--cream-warm);
+      color: var(--burgundy);
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      border: 1px solid rgba(122, 31, 43, 0.15);
+    }
+
+    .rule-card h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.4rem;
+      color: var(--bg-forest);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .rule-card p {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* Secret Banner */
+    .secret-callout {
+      margin-top: 24px;
+      background: linear-gradient(135deg, rgba(122, 31, 43, 0.08), rgba(212, 175, 55, 0.14));
+      border: 1px dashed var(--burgundy);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .secret-callout .icon { font-size: 1.8rem; flex-shrink: 0; }
+    .secret-callout strong { color: var(--burgundy); }
+    .secret-callout p { font-size: 0.94rem; color: var(--ink); }
+
+    /* Inspiration Chips & Cards */
+    .inspo-box {
+      background: var(--cream-warm);
+      border-radius: 20px;
+      padding: 28px 26px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .inspo-subhead {
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--burgundy);
+      margin-bottom: 12px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .chip {
+      background: #fffdf9;
+      border: 1px solid rgba(27, 59, 47, 0.18);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--bg-forest);
+      font-weight: 500;
+    }
+
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .activity-item {
+      background: #fffdf9;
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      font-size: 0.91rem;
+    }
+
+    .activity-item strong {
+      display: block;
+      color: var(--bg-forest);
+      margin-bottom: 3px;
+    }
+
+    /* Interactive Calendar */
+    .calendar-wrap {
+      background: #fffdf9;
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 26px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      font-size: 0.86rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-anya { background: #7a1f2b; }
+    .dot-joci { background: #1b3b2f; }
+    .dot-bobita { background: #c5951d; }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 10px;
+    }
+
+    .day-tile {
+      border: 1.5px solid rgba(43, 33, 28, 0.14);
+      background: var(--cream);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .day-tile:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .day-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .day-dow {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .day-owner {
+      display: inline-block;
+      min-height: 22px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(43, 33, 28, 0.06);
+      color: var(--ink-muted);
+    }
+
+    .day-tile[data-owner="Anya"] {
+      background: #fdf0f2;
+      border-color: #7a1f2b;
+    }
+    .day-tile[data-owner="Anya"] .day-owner {
+      background: #7a1f2b;
+      color: #fff;
+    }
+
+    .day-tile[data-owner="Joci"] {
+      background: #eef6f2;
+      border-color: #1b3b2f;
+    }
+    .day-tile[data-owner="Joci"] .day-owner {
+      background: #1b3b2f;
+      color: #fff;
+    }
+
+    .day-tile[data-owner="Bóbita"] {
+      background: #fdf7e3;
+      border-color: #c5951d;
+    }
+    .day-tile[data-owner="Bóbita"] .day-owner {
+      background: #c5951d;
+      color: #fff;
+    }
+
+    .day-tile.locked {
+      background: linear-gradient(145deg, #1b3b2f 0%, #122620 100%);
+      border-color: var(--gold);
+      cursor: not-allowed;
+      opacity: 0.96;
+    }
+    .day-tile.locked:hover {
+      transform: none;
+      border-color: var(--gold);
+    }
+    .day-tile.locked .day-dow { color: rgba(240, 217, 140, 0.78); }
+    .day-tile.locked .day-num { color: var(--gold-soft); }
+    .day-tile.locked .day-owner {
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-soft);
+      border: 1px solid rgba(240, 217, 140, 0.45);
+    }
+
+    .day-tile.locked-muted {
+      background: #f0ebe3;
+      border-color: rgba(43, 33, 28, 0.16);
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+    .day-tile.locked-muted:hover {
+      transform: none;
+      border-color: rgba(43, 33, 28, 0.16);
+    }
+    .day-tile.locked-muted .day-num { color: var(--ink-muted); }
+    .day-tile.locked-muted .day-owner {
+      background: rgba(43, 33, 28, 0.08);
+      color: var(--ink-muted);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+    }
+
+    .day-subnote {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-top: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .dur-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .festive-star {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 0.78rem;
+    }
+
+    /* Elegant Duration Selector Strip */
+    .duration-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.42);
+    }
+
+    .duration-heading {
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--bg-forest);
+      margin-bottom: 4px;
+    }
+
+    .duration-sub {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .person-plan-card {
+      background: var(--cream);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .person-plan-card.has-day {
+      background: #fffdf9;
+      box-shadow: 0 6px 18px rgba(27, 59, 47, 0.06);
+    }
+
+    .person-plan-card[data-person="Anya"].has-day { border-color: rgba(122, 31, 43, 0.55); }
+    .person-plan-card[data-person="Joci"].has-day { border-color: rgba(27, 59, 47, 0.55); }
+    .person-plan-card[data-person="Bóbita"].has-day { border-color: rgba(197, 149, 29, 0.65); }
+
+    .person-plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .person-plan-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .person-plan-date {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .duration-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: rgba(43, 33, 28, 0.06);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .dur-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .dur-btn:hover { color: var(--ink); }
+
+    .dur-btn.active {
+      background: #fff;
+      color: var(--burgundy);
+      box-shadow: 0 2px 8px rgba(43, 33, 28, 0.12);
+    }
+
+    .person-plan-card[data-person="Joci"] .dur-btn.active { color: var(--bg-forest); }
+    .person-plan-card[data-person="Bóbita"] .dur-btn.active { color: #9c7210; }
+
+    .calendar-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--bg-forest);
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    /* Awards Teaser */
+    .awards-box {
+      background: linear-gradient(135deg, #1b3b2f 0%, #122620 100%);
+      color: var(--cream);
+      border-radius: 20px;
+      padding: 28px 28px;
+      text-align: center;
+      border: 1px solid var(--gold);
+    }
+
+    .awards-box h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.85rem;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    .awards-box p {
+      font-size: 0.95rem;
+      color: rgba(253, 248, 240, 0.88);
+      max-width: 600px;
+      margin: 0 auto 16px;
+    }
+
+    .award-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .award-pill {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(240, 217, 140, 0.4);
+      color: var(--gold-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Extra Programs (Baking Challenge & Gyor Trip) */
+    .program-badge-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .program-num-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(122, 31, 43, 0.1);
+      color: var(--burgundy);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .baking-box {
+      background: linear-gradient(155deg, #fffdf9 0%, #f8efe1 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 28px 26px;
+      text-align: center;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0 20px;
+    }
+
+    .role-card {
+      background: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 6px 18px rgba(27, 59, 47, 0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .role-card:hover { transform: translateY(-2px); }
+
+    .role-emoji { font-size: 2rem; margin-bottom: 6px; }
+
+    .role-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-bottom: 4px;
+    }
+
+    .role-desc {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .role-assigned {
+      display: inline-block;
+      min-height: 28px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--cream-warm);
+      color: var(--bg-forest);
+      font-weight: 700;
+      font-size: 0.86rem;
+      border: 1px dashed rgba(27, 59, 47, 0.25);
+    }
+
+    .role-assigned.revealed {
+      background: var(--bg-forest);
+      color: var(--gold-soft);
+      border-style: solid;
+      border-color: var(--gold);
+    }
+
+    .gyor-box {
+      background: linear-gradient(135deg, #fffdf9 0%, #f4efe6 100%);
+      border: 1.5px solid rgba(27, 59, 47, 0.25);
+      border-radius: 22px;
+      padding: 28px 26px;
+    }
+
+    .gyor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .gyor-card {
+      background: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 20px 18px;
+    }
+
+    .gyor-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+
+    .gyor-card h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--bg-forest);
+      margin-bottom: 6px;
+    }
+
+    .gyor-card p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* Signature */
+    .signature-block {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .signature-closing {
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .signature-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.3rem;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--burgundy);
+    }
+
+    .footer-download-bar {
+      margin-top: 34px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .card-body { padding: 28px 20px 36px; }
+      .hero-banner { padding: 40px 20px 36px; }
+      .rules-grid, .activity-grid, .duration-grid, .roles-grid, .gyor-grid { grid-template-columns: 1fr; }
+      .secret-callout { flex-direction: column; text-align: center; }
+    }
+
+    @media print {
+      #snow-canvas, .envelope-screen, .top-bar, .calendar-actions, .footer-download-bar, .copy-feedback {
+        display: none !important;
+      }
+      body { background: #fff !important; }
+      .page-wrap { padding: 0; max-width: 100%; }
+      .invitation-card { box-shadow: none; border: none; border-radius: 0; }
+      .hero-banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .awards-box, .day-tile, .rule-card, .inspo-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Opening Envelope Cover (Two-Key Unlock) -->
+  <div class="envelope-screen" id="envelopeScreen">
+    <div class="envelope-card" id="envelopeCard">
+      <div class="envelope-tag">Karácsonyi Különkiadás • 2026</div>
+      <h1 class="envelope-title">Drága Anya és Joci!</h1>
+      <p class="envelope-sub">A leveleitek rejtik a két titkos szót — csak együtt tudjátok kinyitni a pecsétet!</p>
+
+      <div class="unlock-box">
+        <div class="unlock-field">
+          <label for="codeAnya">Anya szava</label>
+          <input type="text" id="codeAnya" class="unlock-input" placeholder="•••••" autocomplete="off" />
+        </div>
+        <div class="unlock-plus">+</div>
+        <div class="unlock-field">
+          <label for="codeJoci">Joci szava</label>
+          <input type="text" id="codeJoci" class="unlock-input" placeholder="•••••" autocomplete="off" />
+        </div>
+      </div>
+
+      <button class="wax-seal-btn" id="openEnvelopeBtn" type="button" aria-label="Meghívó feloldása">
+        <span class="wax-seal-icon">✦</span>
+        <span class="wax-seal-text">Feloldás</span>
+      </button>
+      <div class="unlock-error" id="unlockError" role="alert"></div>
+      <p class="envelope-hint">Csak együtt tudjátok kinyitni a pecsétet 🎄</p>
+    </div>
+  </div>
+
+  <main class="page-wrap">
+    <div class="top-bar">
+      <button class="btn btn-outline-light" type="button" onclick="window.print()">🖨️ Nyomtatás / PDF</button>
+      <button class="btn btn-gold" type="button" id="downloadTopBtn">⬇️ Meghívó letöltése (.html)</button>
+    </div>
+
+    <article class="invitation-card">
+      <header class="hero-banner">
+        <div class="hero-eyebrow">🎄 Karácsonyi Meghívó 🎄</div>
+        <h1 class="hero-title">Ünnepi Élménycsomag</h1>
+        <p class="hero-subtitle">Meghitt, lassú karácsony, titkos gasztrokaland és egy garantáltan nevetős közös sütikihívás otthon.</p>
+        <div class="date-pill-row">
+          <span class="date-pill">📅 2026. december 19–30.</span>
+          <span class="date-pill">🍽️ Titkos Gasztrokaland</span>
+          <span class="date-pill">🧁 Sütikihívás</span>
+        </div>
+      </header>
+
+      <div class="card-body">
+        <section class="letter-intro">
+          <div class="salutation">Drága Anya és Joci!</div>
+          <p>
+            Nagyon várom már, hogy <strong>december 18. és 30. között</strong> végre otthon legyek veletek! Idén legyen a karácsonyunk kicsit lassabb, meghittebb, sok-sok közös összebújással, nevetéssel és olyan otthoni élményekkel, amikre még évek múlva is jó lesz visszagondolni.
+          </p>
+          <p>
+            Két közös otthoni programot álmodtam meg nekünk az itthonlétemre: egy titkos családi <strong>Ünnepi Gasztrokalandot</strong> és egy garantáltan sírva röhögős <strong>„Vak, Néma, Süket” sütikihívást</strong>!
+          </p>
+        </section>
+
+        <div class="divider">✦ ❄️ ✦</div>
+
+        <section>
+          <div class="program-badge-row"><span class="program-num-badge">1. Program • Titkos Konyha</span></div>
+          <h2 class="section-heading">Ünnepi Gasztrokaland</h2>
+          <p class="section-lead">Olyan, mint egy otthoni Vacsoracsata — csak sokkal több szeretettel és egy nagy adag titkolózással</p>
+
+          <div class="rules-grid">
+            <div class="rule-card">
+              <div class="rule-badge">📅</div>
+              <h3>1. Válassz egy napot!</h3>
+              <p>Mindhármunknak ki kell választania egy-egy napot <strong>december 19. és 29. között</strong>, és ezt előre be kell jelentenie a többieknek, hogy mindenki tudjon vele számolni. (Az enyém már meg is van: dec. 20.!)</p>
+            </div>
+
+            <div class="rule-card">
+              <div class="rule-badge">🍽️</div>
+              <h3>2. Titkos tematika & étkezés</h3>
+              <p>Az adott napon a séf készít egy <strong>reggelit, vacsorát, vagy akár mindkettőt</strong> egy választott tematika köré építve (kultúra, szín, állag, hangulat — bármi!). A tematika szigorúan <strong>titok</strong> az eseményig!</p>
+            </div>
+
+            <div class="rule-card">
+              <div class="rule-badge">🎬</div>
+              <h3>3. „Konyhából kitiltva” program</h3>
+              <p>Amíg a séf sürög-forog és alkot, a másik két embernek le kell foglalnia magát — a séf pedig összeállíthat nekik egy <strong>kvízt, filmet vagy kis játékot</strong>, amivel ráhangolódnak az estére.</p>
+            </div>
+
+            <div class="rule-card">
+              <div class="rule-badge">⭐</div>
+              <h3>4. Étlap & Pontozás</h3>
+              <p>Készítettem egy külön <strong>Menü & Értékelőlap sablont</strong>! A séf az esemény előtt kitölti rá a menüt, utána pedig a két vendég értékeli íz, hangulat, dekor és program szempontjából.</p>
+            </div>
+          </div>
+
+          <div class="secret-callout">
+            <div class="icon">🤫</div>
+            <p><strong>Szigorúan titkos szabály:</strong> A dátum nyilvános, de a tematika és a menü nem! Az én estém témája már megvan a fejemben — de egy árva szót sem árulok el, amíg ki nem nyílik a konyhaajtó!</p>
+          </div>
+        </section>
+
+        <div class="divider">✦ ❄️ ✦</div>
+
+        <section>
+          <h2 class="section-heading">Inspiráció, ha még gondolkodtok</h2>
+          <p class="section-lead">Semmi sem kötelező, engedjétek szabadjára a fantáziátokat!</p>
+
+          <div class="inspo-box">
+            <div class="inspo-subhead">Ötletek a tematikához</div>
+            <div class="chip-list">
+              <span class="chip">🇮🇹 Olasz trattoria</span>
+              <span class="chip">🥐 Ráérős vasárnapi brunch</span>
+              <span class="chip">🧀 „Minden, ami krémes”</span>
+              <span class="chip">🇫🇷 Párizsi bisztró</span>
+              <span class="chip">🏔️ Hütte / téli menedékház</span>
+              <span class="chip">🏮 Ázsiai utcai ízek</span>
+              <span class="chip">📻 Retró családi klasszikusok</span>
+              <span class="chip">✨ Csak egy színű fogások</span>
+            </div>
+
+            <div class="inspo-subhead">Ötletek a várakozós időre (amíg a séf főz)</div>
+            <div class="activity-grid">
+              <div class="activity-item">
+                <strong>🎥 Tematikus film vagy sorozatrész</strong>
+                Egy film, ami passzol az est hangulatához — de nem lövi le egyből, mi lesz a tányéron!
+              </div>
+              <div class="activity-item">
+                <strong>🧠 Mini kvíz</strong>
+                5–10 vicces kérdés a választott kultúráról vagy rólunk. Akár a válaszokból is kitalálható a tematika!
+              </div>
+              <div class="activity-item">
+                <strong>🥂 Zene + „túlélőcsomag”</strong>
+                Egy hangulat-lejátszási lista a nappaliba, mellé egy üdvözlőital vagy apró falatka.
+              </div>
+              <div class="activity-item">
+                <strong>🎨 Mini kreatív feladat</strong>
+                Találjanak ki nevet a mai „étteremnek”, vagy írjanak 3 szót, amit a séfnek bele kell szőnie a köszöntőbe!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="divider">✦ ❄️ ✦</div>
+
+        <section>
+          <h2 class="section-heading">Melyik nap legyen a tiétek?</h2>
+          <p class="section-lead">Kattintsatok egy szabad napra! Az én napom már le van foglalva (<strong>dec. 20.</strong>), dec. 30. pedig a Díjátadó. Alatta válasszátok ki, hogy <strong>reggelit, vacsorát, vagy akár mindkettőt</strong> készítenétek!</p>
+
+          <div class="calendar-wrap">
+            <div class="legend">
+              <span class="legend-item"><span class="dot dot-anya"></span> Anya napja</span>
+              <span class="legend-item"><span class="dot dot-joci"></span> Joci napja</span>
+              <span class="legend-item"><span class="dot dot-bobita"></span> Bóbita napja (dec. 20.)</span>
+              <span class="legend-item">🏆 Dec. 30. – Díjátadó (zárt)</span>
+            </div>
+
+            <div class="days-grid" id="calendarGrid"></div>
+
+            <div class="duration-section">
+              <div class="duration-heading">Reggeli, vacsora, vagy mindkettő?</div>
+              <div class="duration-sub">Mindkét gomb bejelölhető egyszerre! (Dec. 24-én csak reggeli választható)</div>
+              <div class="duration-grid" id="durationGrid"></div>
+            </div>
+
+            <div class="calendar-actions">
+              <button class="btn btn-burgundy" type="button" id="copyScheduleBtn">📋 Választott napok másolása</button>
+              <button class="btn btn-gold" type="button" id="resetScheduleBtn">↺ Törlés</button>
+            </div>
+            <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <div class="divider">✦ ❄️ ✦</div>
+
+        <section class="awards-box">
+          <h3>🏆 December 30. – Ünnepi Díjátadó</h3>
+          <p>Itt nincsenek helyezések és vesztesek — december 30-án este <strong>mindhárman nyerünk egy-egy különleges családi díjat</strong>, és közösen felidézzük a kedvenc pillanatainkat!</p>
+          <div class="award-pills">
+            <span class="award-pill">🌟 A Konyha Varázslója</span>
+            <span class="award-pill">🕯️ A Hangulat &amp; Dekor Mestere</span>
+            <span class="award-pill">🎭 A Kreativitás &amp; Meglepetés Bajnoka</span>
+          </div>
+        </section>
+
+        <div class="divider">✦ ❄️ ✦</div>
+
+        <section class="baking-box">
+          <div class="program-badge-row"><span class="program-num-badge">2. Program • Otthoni Kihívás</span></div>
+          <h2 class="section-heading">🧁 „Vak, Néma, Süket” Sütikihívás</h2>
+          <p class="section-lead" style="margin-bottom: 10px;">
+            Az egyik karácsonyi sütit közösen, de egy kis csavarral készítjük el — otthon, kényelmesen, garantált sírva röhögéssel!
+          </p>
+
+          <div class="roles-grid">
+            <div class="role-card">
+              <div class="role-emoji">🙈</div>
+              <div class="role-title">A Vak</div>
+              <p class="role-desc">Bekötött szemmel mér, kever és alkot — hallja a többieket és beszélhet, de semmit sem lát!</p>
+              <span class="role-assigned" id="roleBlind">Ki lesz ő?</span>
+            </div>
+
+            <div class="role-card">
+              <div class="role-emoji">🙊</div>
+              <div class="role-title">A Néma</div>
+              <p class="role-desc">Látja a receptet és a káoszt is, de egyetlen hangot sem adhat ki — csak mutogathat!</p>
+              <span class="role-assigned" id="roleMute">Ki lesz ő?</span>
+            </div>
+
+            <div class="role-card">
+              <div class="role-emoji">🙉</div>
+              <div class="role-title">A Süket</div>
+              <p class="role-desc">Lát és beszélhet is, de fülhallgatóval zenét hallgat, így semmit nem hall abból, amit a többiek mondanak!</p>
+              <span class="role-assigned" id="roleDeaf">Ki lesz ő?</span>
+            </div>
+          </div>
+
+          <button class="btn btn-burgundy" type="button" id="shuffleRolesBtn">🎲 Próbasorsolás – ki melyik szerepet kapja?</button>
+        </section>
+
+        <section class="signature-block">
+          <p class="signature-closing">Nagyon szeretlek titeket, és alig várom, hogy otthon legyek!</p>
+          <div class="signature-name">Kicsi Kincsed / Bóbita</div>
+        </section>
+
+        <div class="footer-download-bar">
+          <button class="btn btn-burgundy" type="button" id="downloadBottomBtn">⬇️ Meghívó letöltése (.html)</button>
+          <button class="btn btn-gold" type="button" onclick="window.print()">🖨️ Nyomtatás / PDF mentés</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script id="saved-state" type="application/json">{}</script>
+  <script>
+    // --- Envelope Two-Key Unlock (KÖZÖS + CSODA) ---
+    const envelopeScreen = document.getElementById('envelopeScreen');
+    const envelopeCard = document.getElementById('envelopeCard');
+    const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+    const codeAnya = document.getElementById('codeAnya');
+    const codeJoci = document.getElementById('codeJoci');
+    const unlockError = document.getElementById('unlockError');
+
+    function normalizeCode(str) {
+      return (str || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, '');
+    }
+
+    if (sessionStorage.getItem('invitationOpened_2026') === '1') {
+      envelopeScreen.classList.add('opened');
+    }
+
+    function tryUnlock() {
+      const a = normalizeCode(codeAnya.value);
+      const j = normalizeCode(codeJoci.value);
+      const combined = a + j;
+      const valid = (a === 'kozos' && j === 'csoda') || combined === 'kozoscsoda' || combined === 'csodakozos';
+
+      if (valid) {
+        unlockError.textContent = '';
+        envelopeScreen.classList.add('opened');
+        sessionStorage.setItem('invitationOpened_2026', '1');
+      } else {
+        unlockError.textContent = 'Hmm, még nem stimmel! Nézzétek meg alaposabban mindkét levelet ✨';
+        envelopeCard.classList.remove('shake');
+        void envelopeCard.offsetWidth;
+        envelopeCard.classList.add('shake');
+      }
+    }
+
+    openEnvelopeBtn.addEventListener('click', tryUnlock);
+    [codeAnya, codeJoci].forEach(inp => {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') tryUnlock();
+      });
+    });
+
+    // --- Falling Snow ---
+    (function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, flakes = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const count = Math.min(75, Math.floor(w / 18));
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.6 + 0.9,
+          vy: Math.random() * 0.8 + 0.35,
+          vx: Math.random() * 0.5 - 0.25,
+          o: Math.random() * 0.55 + 0.25
+        });
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.o})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // --- Interactive Dec 19–30 Calendar (2026) ---
+    const DAYS = [
+      { day: 19, dow: 'Szombat' },
+      { day: 20, dow: 'Vasárnap', fixedOwner: 'Bóbita', note: 'Lefoglalva' },
+      { day: 21, dow: 'Hétfő' },
+      { day: 22, dow: 'Kedd', noteIcon: '🧁', note: 'Közös sütisütés' },
+      { day: 23, dow: 'Szerda', noteIcon: '🧁', note: 'Közös sütisütés' },
+      { day: 24, dow: 'Csütörtök', festive: '🎄', morningOnly: true, noteIcon: '🥐', note: 'Csak reggeli' },
+      { day: 25, dow: 'Péntek', festive: '⭐', locked: true, lockedStyle: 'muted', lockLabel: 'Nem itthon', lockTitle: 'December 25-én nem leszek itthon – nem foglalható' },
+      { day: 26, dow: 'Szombat', festive: '⭐' },
+      { day: 27, dow: 'Vasárnap', festive: '👨‍👩‍👧‍👦', locked: true, lockedStyle: 'muted', lockLabel: 'Nagycsaládos', lockTitle: 'December 27. nagycsaládos karácsonyi nap – nem foglalható' },
+      { day: 28, dow: 'Hétfő' },
+      { day: 29, dow: 'Kedd' },
+      { day: 30, dow: 'Szerda', festive: '🏆', locked: true, lockedStyle: 'awards', lockLabel: 'Díjátadó', lockTitle: 'December 30. a Mini Díjátadó napja – nem foglalható' }
+    ];
+
+    const LOCKED_DAY_KEYS = new Set(['18', '25', '27', '30']);
+
+    const PEOPLE = [
+      { name: 'Anya', dotClass: 'dot-anya' },
+      { name: 'Joci', dotClass: 'dot-joci' },
+      { name: 'Bóbita', dotClass: 'dot-bobita' }
+    ];
+    const STORAGE_KEY = 'gasztrokaland_meghivo_days_2026_v2';
+
+    function defaultSchedule() {
+      return {
+        days: { '20': 'Bóbita' },
+        meals: {
+          Anya: { reggeli: false, vacsora: false },
+          Joci: { reggeli: false, vacsora: false },
+          Bóbita: { reggeli: false, vacsora: true }
+        },
+        _savedAt: 0
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = defaultSchedule();
+      if (!raw || typeof raw !== 'object') return base;
+
+      const cleanDays = {};
+      if (raw.days && typeof raw.days === 'object') {
+        Object.entries(raw.days).forEach(([k, v]) => {
+          if (!LOCKED_DAY_KEYS.has(String(k)) && v && v !== 'Bóbita') {
+            cleanDays[String(k)] = v;
+          }
+        });
+      }
+      // Bóbita is always baked onto Dec 20
+      cleanDays['20'] = 'Bóbita';
+
+      const meals = {
+        Anya: { reggeli: Boolean(raw.meals?.Anya?.reggeli), vacsora: Boolean(raw.meals?.Anya?.vacsora) },
+        Joci: { reggeli: Boolean(raw.meals?.Joci?.reggeli), vacsora: Boolean(raw.meals?.Joci?.vacsora) },
+        Bóbita: {
+          reggeli: raw.meals?.Bóbita ? Boolean(raw.meals.Bóbita.reggeli) : false,
+          vacsora: raw.meals?.Bóbita ? Boolean(raw.meals.Bóbita.vacsora) : true
+        }
+      };
+
+      // Dec 24 is breakfast-only
+      if (cleanDays['24']) {
+        const who24 = cleanDays['24'];
+        if (meals[who24]) {
+          meals[who24].reggeli = true;
+          meals[who24].vacsora = false;
+        }
+      }
+
+      return { days: cleanDays, meals, _savedAt: raw._savedAt || 0 };
+    }
+
+    function loadSchedule() {
+      let local = null;
+      let embedded = null;
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) local = normalizeState(JSON.parse(localRaw));
+      } catch {}
+      try {
+        const embeddedRaw = document.getElementById('saved-state').textContent;
+        if (embeddedRaw && embeddedRaw !== '{}') embedded = normalizeState(JSON.parse(embeddedRaw));
+      } catch {}
+      if (local && embedded) {
+        return (embedded._savedAt || 0) > (local._savedAt || 0) ? embedded : local;
+      }
+      return local || embedded || defaultSchedule();
+    }
+
+    let schedule = loadSchedule();
+    const grid = document.getElementById('calendarGrid');
+    const durationGrid = document.getElementById('durationGrid');
+    const feedback = document.getElementById('copyFeedback');
+
+    function persistSchedule() {
+      schedule._savedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
+    }
+
+    function showFeedback(msg, ms = 3500) {
+      feedback.textContent = msg;
+      clearTimeout(feedback._t);
+      feedback._t = setTimeout(() => { feedback.textContent = ''; }, ms);
+    }
+
+    function getPersonDay(personName) {
+      const entry = Object.entries(schedule.days).find(([, who]) => who === personName);
+      return entry ? entry[0] : null;
+    }
+
+    function formatMeals(mealObj) {
+      if (!mealObj) return '';
+      if (mealObj.reggeli && mealObj.vacsora) return 'Reggeli & Vacsora';
+      if (mealObj.reggeli) return 'Reggeli';
+      if (mealObj.vacsora) return 'Vacsora';
+      return '';
+    }
+
+    function renderDurations() {
+      durationGrid.innerHTML = '';
+      PEOPLE.forEach(p => {
+        const day = getPersonDay(p.name);
+        const isMorningOnly = day === '24';
+        const m = schedule.meals[p.name] || { reggeli: false, vacsora: false };
+        if (isMorningOnly) {
+          m.reggeli = true;
+          m.vacsora = false;
+          schedule.meals[p.name] = m;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'person-plan-card' + (day ? ' has-day' : '');
+        card.dataset.person = p.name;
+
+        card.innerHTML = `
+          <div class="person-plan-head">
+            <span class="dot ${p.dotClass}"></span>
+            <span class="person-plan-name">${p.name}</span>
+          </div>
+          <div class="person-plan-date">${day ? `📅 december ${day}.${isMorningOnly ? ' (csak reggeli)' : ''}` : 'Még nincs nap kijelölve'}</div>
+          <div class="duration-toggle" role="group" aria-label="${p.name} étkezés választása">
+            <button type="button" class="dur-btn ${m.reggeli ? 'active' : ''}" data-meal="reggeli">🥐 Reggeli</button>
+            <button type="button" class="dur-btn ${!isMorningOnly && m.vacsora ? 'active' : ''}" data-meal="vacsora" ${isMorningOnly ? 'disabled title="Dec. 24-én csak reggeli választható"' : ''}>🍷 Vacsora</button>
+          </div>
+        `;
+
+        card.querySelectorAll('.dur-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.meal;
+            if (isMorningOnly && key === 'vacsora') return;
+            if (isMorningOnly && key === 'reggeli') return;
+            schedule.meals[p.name][key] = !schedule.meals[p.name][key];
+            persistSchedule();
+            renderDurations();
+          });
+        });
+
+        durationGrid.appendChild(card);
+      });
+    }
+
+    function renderCalendar() {
+      grid.innerHTML = '';
+      DAYS.forEach(item => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+
+        if (item.locked) {
+          tile.className = 'day-tile ' + (item.lockedStyle === 'muted' ? 'locked-muted' : 'locked');
+          tile.disabled = true;
+          tile.title = item.lockTitle || 'Nem foglalható';
+          tile.innerHTML = `
+            <span class="festive-star">${item.festive || ''}</span>
+            <div class="day-dow">${item.dow}</div>
+            <div class="day-num">dec. ${item.day}.</div>
+            <div class="day-owner">${item.lockLabel}</div>
+          `;
+          grid.appendChild(tile);
+          return;
+        }
+
+        if (item.fixedOwner) {
+          tile.className = 'day-tile';
+          tile.dataset.owner = item.fixedOwner;
+          tile.disabled = true;
+          tile.style.cursor = 'default';
+          tile.title = `${item.fixedOwner} választott napja (dec. ${item.day}.)`;
+          tile.innerHTML = `
+            <span class="festive-star" title="Lefoglalva">📌</span>
+            <div class="day-dow">${item.dow}</div>
+            <div class="day-num">dec. ${item.day}.</div>
+            <div class="day-owner">${item.fixedOwner}</div>
+          `;
+          grid.appendChild(tile);
+          return;
+        }
+
+        tile.className = 'day-tile';
+        const owner = schedule.days[item.day] || '';
+        if (owner) tile.dataset.owner = owner;
+        tile.innerHTML = `
+          ${item.festive ? `<span class="festive-star" title="Ünnepnap">${item.festive}</span>` : ''}
+          <div class="day-dow">${item.dow}</div>
+          <div class="day-num">dec. ${item.day}.</div>
+          <div class="day-owner">${owner || 'Szabad'}</div>
+          ${item.note ? `<div class="day-subnote">${item.noteIcon || '🥐'} ${item.note}</div>` : ''}
+        `;
+
+        tile.addEventListener('click', () => {
+          const usedElsewhere = new Set(
+            Object.entries(schedule.days)
+              .filter(([d]) => Number(d) !== item.day)
+              .map(([, who]) => who)
+          );
+          const allowed = ['', ...PEOPLE.map(p => p.name).filter(name => !usedElsewhere.has(name))];
+
+          if (allowed.length === 1 && !owner) {
+            showFeedback('ℹ️ Mindhárman választottatok már napot! Ha módosítanál, kattints Anya vagy Joci lefoglalt napjára.', 4200);
+            return;
+          }
+
+          const currentIdx = allowed.indexOf(owner);
+          const nextOwner = allowed[(currentIdx + 1) % allowed.length];
+          if (nextOwner) {
+            schedule.days[item.day] = nextOwner;
+          } else {
+            delete schedule.days[item.day];
+          }
+          persistSchedule();
+          renderCalendar();
+          renderDurations();
+        });
+        grid.appendChild(tile);
+      });
+    }
+
+    renderCalendar();
+    renderDurations();
+
+    document.getElementById('copyScheduleBtn').addEventListener('click', async () => {
+      const entries = Object.entries(schedule.days)
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .map(([d, who]) => {
+          const mealStr = formatMeals(schedule.meals[who]);
+          return `• Dec. ${d}. – ${who}${mealStr ? ' (' + mealStr + ')' : ''}`;
+        });
+      const text = `🎄 Ünnepi Gasztrokaland – Választott napjaink:\n${entries.join('\n')}\n• 🏆 Dec. 30. – Mini Díjátadó`;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback('✅ Kimásolva! Beillesztheted Messengerbe vagy üzenetbe.', 4500);
+      } catch {
+        showFeedback(text, 5000);
+      }
+    });
+
+    document.getElementById('resetScheduleBtn').addEventListener('click', () => {
+      schedule = defaultSchedule();
+      localStorage.removeItem(STORAGE_KEY);
+      renderCalendar();
+      renderDurations();
+      showFeedback('Anya és Joci választásai törölve (Bóbita dec. 20. megmaradt).', 3000);
+    });
+
+    // --- Download Self-Contained HTML (with saved schedule baked in) ---
+    function downloadHtml() {
+      const hasGuestEdits = Object.keys(schedule.days).some(d => d !== '20');
+      schedule._savedAt = Date.now();
+      const clone = document.documentElement.cloneNode(true);
+      const stateEl = clone.querySelector('#saved-state');
+      if (stateEl) stateEl.textContent = JSON.stringify(schedule);
+      // Keep envelope closed for recipient if downloading fresh, or open if already edited
+      const env = clone.querySelector('#envelopeScreen');
+      if (env && !hasGuestEdits) {
+        env.classList.remove('opened');
+      }
+      const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'karacsonyi-meghivo-gasztrokaland.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('downloadTopBtn').addEventListener('click', downloadHtml);
+    document.getElementById('downloadBottomBtn').addEventListener('click', downloadHtml);
+
+    // --- Baking Challenge Role Shuffler ---
+    document.getElementById('shuffleRolesBtn').addEventListener('click', () => {
+      const names = ['Anya', 'Joci', 'Bóbita'];
+      for (let i = names.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [names[i], names[j]] = [names[j], names[i]];
+      }
+      const ids = ['roleBlind', 'roleMute', 'roleDeaf'];
+      ids.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.textContent = names[idx];
+        el.classList.add('revealed');
+      });
+    });
+  </script>
+</body>
+</html>
