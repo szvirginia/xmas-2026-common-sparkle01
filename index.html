@@ -1636,18 +1636,44 @@
 
       persistSchedule();
       const summary = buildSummaryText();
+      try { await navigator.clipboard.writeText(summary); } catch {}
+
+      const origLabel = saveNotifyBtn.textContent;
+      saveNotifyBtn.disabled = true;
+      saveNotifyBtn.textContent = '⏳ Küldés folyamatban...';
 
       try {
-        await navigator.clipboard.writeText(summary);
-      } catch {}
+        const res = await fetch('https://formsubmit.co/ajax/szvirgi@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: '🎄 Ünnepi Gasztrokaland – Új időpontfoglalás!',
+            _template: 'table',
+            _captcha: 'false',
+            Anya_napja: anyaDay ? `December ${anyaDay}. (${formatMeals(schedule.meals.Anya) || 'nincs megadva'})` : 'Még nincs kiválasztva',
+            Joci_napja: jociDay ? `December ${jociDay}. (${formatMeals(schedule.meals.Joci) || 'nincs megadva'})` : 'Még nincs kiválasztva',
+            Bobita_napja: `December 20. (${formatMeals(schedule.meals.Bóbita) || 'Vacsora'})`,
+            Osszesites: summary
+          })
+        });
 
-      const subject = '🎄 Ünnepi Gasztrokaland – Választott napjaink';
-      const mailtoUrl = 'mailto:szvirgi@gmail.com?subject=' +
-        encodeURIComponent(subject) +
-        '&body=' + encodeURIComponent(summary);
-
-      showFeedback('✅ Elmentve és vágólapra másolva! Megnyílik a levelező az elküldéshez (vagy beillesztheted Messengerbe is). 💌', 7000);
-      window.location.href = mailtoUrl;
+        if (res.ok) {
+          showFeedback('✅ Elmentve és elküldve Bóbitának emailben! 🎄💌', 6000);
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        const mailtoUrl = 'mailto:szvirgi@gmail.com?subject=' +
+          encodeURIComponent('🎄 Ünnepi Gasztrokaland – Választott napjaink') +
+          '&body=' + encodeURIComponent(summary);
+        feedback.innerHTML = `✅ Helyben elmentve! Ha az automata email nem ment el, <a href="${mailtoUrl}" style="color:#7a1f2b; text-decoration:underline;">kattints ide az elküldéshez</a>.`;
+      } finally {
+        saveNotifyBtn.disabled = false;
+        saveNotifyBtn.textContent = origLabel;
+      }
     });
 
     document.getElementById('copyScheduleBtn').addEventListener('click', async () => {
