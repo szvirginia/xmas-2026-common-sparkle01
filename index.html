@@ -196,6 +196,17 @@
       box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.14);
     }
 
+    .unlock-input.is-valid {
+      border-color: #2e7d32;
+      background: #f1f8f2;
+      color: #1b5e20;
+    }
+
+    .unlock-input.is-invalid {
+      border-color: #b71c1c;
+      background: #fff5f5;
+    }
+
     .unlock-plus {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 1.6rem;
@@ -1182,8 +1193,9 @@
             </div>
 
             <div class="calendar-actions">
-              <button class="btn btn-burgundy" type="button" id="copyScheduleBtn">📋 Választott napok másolása</button>
-              <button class="btn btn-gold" type="button" id="resetScheduleBtn">↺ Törlés</button>
+              <button class="btn btn-burgundy" type="button" id="saveNotifyBtn">💌 Mentés és küldés Bóbitának</button>
+              <button class="btn btn-gold" type="button" id="copyScheduleBtn">📋 Másolás</button>
+              <button class="btn btn-gold" type="button" id="resetScheduleBtn" style="background: #ebe3d5; color: #584a42; box-shadow: none;">↺ Törlés</button>
             </div>
             <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
           </div>
@@ -1276,14 +1288,29 @@
       const a = normalizeCode(codeAnya.value);
       const j = normalizeCode(codeJoci.value);
       const combined = a + j;
-      const valid = (a === 'kozos' && j === 'csoda') || combined === 'kozoscsoda' || combined === 'csodakozos';
+      const anyaOk = a === 'kozos';
+      const jociOk = j === 'csoda';
+      const valid = (anyaOk && jociOk) || combined === 'kozoscsoda' || combined === 'csodakozos';
+
+      codeAnya.classList.remove('is-valid', 'is-invalid');
+      codeJoci.classList.remove('is-valid', 'is-invalid');
 
       if (valid) {
+        codeAnya.classList.add('is-valid');
+        codeJoci.classList.add('is-valid');
         unlockError.textContent = '';
         envelopeScreen.classList.add('opened');
         sessionStorage.setItem('invitationOpened_2026', '1');
       } else {
-        unlockError.textContent = 'Hmm, még nem stimmel! Nézzétek meg alaposabban mindkét levelet ✨';
+        codeAnya.classList.add(anyaOk ? 'is-valid' : 'is-invalid');
+        codeJoci.classList.add(jociOk ? 'is-valid' : 'is-invalid');
+        if (anyaOk && !jociOk) {
+          unlockError.textContent = 'Anya szava már megvan! ✨ Próbáljátok meg újra Joci szavát!';
+        } else if (!anyaOk && jociOk) {
+          unlockError.textContent = 'Joci szava már megvan! ✨ Próbáljátok meg újra Anya szavát!';
+        } else {
+          unlockError.textContent = 'Hmm, ez még nem stimmel! Nézzétek meg alaposabban a két levelet, és próbáljátok újra ✨';
+        }
         envelopeCard.classList.remove('shake');
         void envelopeCard.offsetWidth;
         envelopeCard.classList.add('shake');
@@ -1292,6 +1319,9 @@
 
     openEnvelopeBtn.addEventListener('click', tryUnlock);
     [codeAnya, codeJoci].forEach(inp => {
+      inp.addEventListener('input', () => {
+        inp.classList.remove('is-invalid');
+      });
       inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') tryUnlock();
       });
@@ -1580,14 +1610,67 @@
     renderCalendar();
     renderDurations();
 
-    document.getElementById('copyScheduleBtn').addEventListener('click', async () => {
+    function buildSummaryText() {
       const entries = Object.entries(schedule.days)
         .sort((a, b) => Number(a[0]) - Number(b[0]))
         .map(([d, who]) => {
           const mealStr = formatMeals(schedule.meals[who]);
           return `• Dec. ${d}. – ${who}${mealStr ? ' (' + mealStr + ')' : ''}`;
         });
-      const text = `🎄 Ünnepi Gasztrokaland – Választott napjaink:\n${entries.join('\n')}\n• 🏆 Dec. 30. – Mini Díjátadó`;
+      return `🎄 Ünnepi Gasztrokaland – Választott napjaink:\n${entries.join('\n')}\n• 🏆 Dec. 30. – Ünnepi Díjátadó`;
+    }
+
+    const saveNotifyBtn = document.getElementById('saveNotifyBtn');
+    saveNotifyBtn.addEventListener('click', async () => {
+      const anyaDay = getPersonDay('Anya');
+      const jociDay = getPersonDay('Joci');
+      if (!anyaDay && !jociDay) {
+        showFeedback('ℹ️ Előbb jelöljétek ki legalább egyikőtök napját a naptárban!', 4500);
+        return;
+      }
+
+      persistSchedule();
+      const summary = buildSummaryText();
+      const origLabel = saveNotifyBtn.textContent;
+      saveNotifyBtn.disabled = true;
+      saveNotifyBtn.textContent = '⏳ Küldés folyamatban...';
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/szvirgi@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: '🎄 Ünnepi Gasztrokaland – Új időpontfoglalás!',
+            _template: 'table',
+            _captcha: 'false',
+            Anya_napja: anyaDay ? `December ${anyaDay}. (${formatMeals(schedule.meals.Anya) || 'nincs megadva'})` : 'Még nincs kiválasztva',
+            Joci_napja: jociDay ? `December ${jociDay}. (${formatMeals(schedule.meals.Joci) || 'nincs megadva'})` : 'Még nincs kiválasztva',
+            Bobita_napja: `December 20. (${formatMeals(schedule.meals.Bóbita) || 'Vacsora'})`,
+            Osszesites: summary
+          })
+        });
+
+        if (res.ok) {
+          showFeedback('✅ Elmentve és elküldve Bóbitának emailben! 🎄💌', 6000);
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        const mailtoUrl = 'mailto:szvirgi@gmail.com?subject=' +
+          encodeURIComponent('🎄 Ünnepi Gasztrokaland – Választott napjaink') +
+          '&body=' + encodeURIComponent(summary);
+        feedback.innerHTML = `✅ Helyben elmentve! Ha az automata email nem ment el, <a href="${mailtoUrl}" style="color:#7a1f2b; text-decoration:underline;">kattints ide az elküldéshez</a>.`;
+      } finally {
+        saveNotifyBtn.disabled = false;
+        saveNotifyBtn.textContent = origLabel;
+      }
+    });
+
+    document.getElementById('copyScheduleBtn').addEventListener('click', async () => {
+      const text = buildSummaryText();
 
       try {
         await navigator.clipboard.writeText(text);
